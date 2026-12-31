@@ -7,6 +7,7 @@ _socket.getaddrinfo = _ipv4_only
 import json, base64, logging, time, sys, os, html as _html, threading as _th
 from datetime import datetime, timedelta
 from pathlib import Path
+from urllib.parse import quote as _quote
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
@@ -22,13 +23,17 @@ FORM_FILE = Path(__file__).parent / "formulaire_leads.html"
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(message)s',
     handlers=[logging.FileHandler(LOG_FILE, encoding='utf-8'), logging.StreamHandler()])
 
-TYPES = ["PV", "PAC", "ITE"]
-TYPE_NAMES = {"PV": "Panneaux solaires", "PAC": "Pompe a chaleur", "ITE": "Isolation exterieure"}
-TYPE_COLORS = {"PV": "#F5A623", "PAC": "#2f80ed", "ITE": "#27ae60"}
+PAC1 = "PAC 1\u20ac"   # categorie "PAC 1 euro", ecrite "PAC 1€" dans le Sheet
+TYPES = ["PV", "PAC", PAC1, "ITE"]
+TYPE_NAMES = {"PV": "Panneaux solaires", "PAC": "Pompe a chaleur", PAC1: "Pompe a chaleur a 1 euro", "ITE": "Isolation exterieure"}
+TYPE_COLORS = {"PV": "#F5A623", "PAC": "#2f80ed", PAC1: "#16a085", "ITE": "#27ae60"}
+# Variantes d'ecriture acceptees pour la categorie PAC 1 euro (espaces ignores)
+_PAC1_ALIASES = {"PAC1\u20ac", "PAC1E", "PAC1", "PAC1EURO", "PAC1EUR"}
 ALL_DEPTS = ["01","02","03","04","05","06","07","08","09","10","11","12","13","14","15","16","17","18","19","21","22","23","24","25","26","27","28","29","2A","2B","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46","47","48","49","50","51","52","53","54","55","56","57","58","59","60","61","62","63","64","65","66","67","68","69","70","71","72","73","74","75","76","77","78","79","80","81","82","83","84","85","86","87","88","89","90","91","92","93","94","95"]
 
 def norm_type(t):
     t = str(t or '').strip().upper()
+    if ''.join(t.split()) in _PAC1_ALIASES: return PAC1
     return t if t in TYPES else 'PV'   # anciennes commandes sans type = PV
 
 def esc(s):
@@ -238,7 +243,7 @@ def build_dashboard(semaine=None, typ='PV'):
     color = TYPE_COLORS[typ]
 
     def link(t=None, s=None):
-        q = 'type=' + (t or typ)
+        q = 'type=' + _quote(t or typ)
         if s: q += '&semaine=' + s
         return '/dashboard?' + q
 
@@ -298,7 +303,7 @@ def build_dashboard(semaine=None, typ='PV'):
         '.hd{background:#1a1a2e;border-radius:12px;padding:16px 20px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}'
         '.hd h1{color:#fff;font-size:16px;font-weight:600}.hd p{color:#888;font-size:11px;margin-top:2px}'
         '.nav a{color:#fff;text-decoration:none;background:rgba(255,255,255,0.15);padding:5px 10px;border-radius:7px;font-size:11px;margin-left:6px}'
-        '.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}'
+        '.tabs{display:grid;grid-template-columns:repeat(' + str(len(TYPES)) + ',1fr);gap:8px;margin-bottom:12px}'
         '.tab{background:#fff;border:2px solid #e5e5e5;border-radius:10px;padding:10px;text-align:center;text-decoration:none;color:#1a1a2e}'
         '.tab b{display:block;font-size:17px}.tab span{display:block;font-size:11px;opacity:.75;margin-top:2px}'
         '.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}'
@@ -486,7 +491,7 @@ def run_server():
     port = int(os.environ.get('PORT', 8080))
     s = ThreadingHTTPServer(('', port), Handler)
     print('=' * 51)
-    print('Serveur de commandes leads demarre ! (PV / PAC / ITE)')
+    print('Serveur de commandes leads demarre ! (PV / PAC / PAC 1 euro / ITE)')
     print('=' * 51)
     print('Formulaire clients : http://localhost:' + str(port) + '/')
     print('Dashboard          : http://localhost:' + str(port) + '/dashboard')

@@ -28,7 +28,7 @@ body{font-family:"Plus Jakarta Sans",sans-serif;background:#f9f9f7;color:#111}
 input[type=text],input[type=number]{width:100%;padding:13px 15px;border:1.5px solid #e8e8e8;border-radius:10px;font-size:14px;outline:none;font-family:inherit}
 input:focus{border-color:#111}
 textarea{width:100%;padding:13px 15px;border:1.5px solid #e8e8e8;border-radius:10px;font-size:13px;outline:none;font-family:inherit;resize:none}
-.types{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.types{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 .t{background:#f5f5f5;border:1.5px solid #e8e8e8;border-radius:10px;padding:12px 4px;cursor:pointer;text-align:center;font-family:inherit;color:#111}
 .t b{display:block;font-size:16px;font-weight:700}
 .t small{display:block;font-size:10px;color:#888;margin-top:3px;line-height:1.3}
@@ -53,7 +53,7 @@ textarea{width:100%;padding:13px 15px;border:1.5px solid #e8e8e8;border-radius:1
     <div style="font-size:14px;color:#888;line-height:1.6;margin-bottom:24px">Merci pour votre commande de leads <b id="confirm-type" style="color:#111"></b>.<br>Notre equipe va vous contacter tres rapidement.</div>
     <div style="background:#f9f9f7;border-radius:12px;padding:16px">
       <div style="font-weight:700;color:#111;font-size:16px">DataCenter Pro</div>
-      <div style="font-size:12px;color:#999;margin-top:4px">Leads PV - PAC - ITE</div>
+      <div style="font-size:12px;color:#999;margin-top:4px">Leads PV - PAC - PAC 1€ - ITE</div>
     </div>
   </div>
 </div>
@@ -74,6 +74,7 @@ textarea{width:100%;padding:13px 15px;border:1.5px solid #e8e8e8;border-radius:1
         <div class="types">
           <button type="button" class="t" data-type="PV"><b>PV</b><small>Panneaux solaires</small></button>
           <button type="button" class="t" data-type="PAC"><b>PAC</b><small>Pompe a chaleur</small></button>
+          <button type="button" class="t" data-type="PAC 1€"><b>PAC 1€</b><small>Pompe a chaleur a 1€</small></button>
           <button type="button" class="t" data-type="ITE"><b>ITE</b><small>Isolation exterieure</small></button>
         </div>
       </div>
@@ -100,7 +101,7 @@ textarea{width:100%;padding:13px 15px;border:1.5px solid #e8e8e8;border-radius:1
 </div>
 </div>
 <script>
-var TYPE_LABELS={PV:"Leads Solaires (PV)",PAC:"Leads Pompe a chaleur (PAC)",ITE:"Leads Isolation exterieure (ITE)"};
+var TYPE_LABELS={PV:"Leads Solaires (PV)",PAC:"Leads Pompe a chaleur (PAC)","PAC 1€":"Leads Pompe a chaleur a 1€ (PAC 1€)",ITE:"Leads Isolation exterieure (ITE)"};
 var type=null;
 function setType(t){
   type=t;
@@ -108,8 +109,9 @@ function setType(t){
   document.getElementById("hero-type").textContent=TYPE_LABELS[t];
 }
 document.querySelectorAll(".t").forEach(function(b){b.onclick=function(){setType(b.getAttribute("data-type"));};});
-// Lien direct possible : ...?type=pac
+// Lien direct possible : ...?type=pac  (ou ?type=pac1 pour PAC 1€)
 var urlType=(new URLSearchParams(location.search).get("type")||"").toUpperCase();
+if(["PAC1","PAC1E","PAC1€"].indexOf(urlType.replace(/\s+/g,""))>=0)urlType="PAC 1€";
 if(TYPE_LABELS[urlType])setType(urlType);
 
 var DEPTS=["01","02","03","04","05","06","07","08","09","10","11","12","13","14","15","16","17","18","19","21","22","23","24","25","26","27","28","29","2A","2B","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46","47","48","49","50","51","52","53","54","55","56","57","58","59","60","61","62","63","64","65","66","67","68","69","70","71","72","73","74","75","76","77","78","79","80","81","82","83","84","85","86","87","88","89","90","91","92","93","94","95"];
@@ -131,7 +133,7 @@ function submitOrder(){
   var client=document.getElementById("client").value.trim();
   var qty=parseInt(document.getElementById("quantity").value);
   var comments=document.getElementById("comments").value.trim();
-  if(!type){alert("Veuillez choisir le type de leads (PV, PAC ou ITE)");return}
+  if(!type){alert("Veuillez choisir le type de leads (PV, PAC, PAC 1€ ou ITE)");return}
   if(!client){alert("Veuillez entrer votre nom");return}
   if(!qty||qty<1){alert("Veuillez entrer une quantite valide");return}
   if(sel.size===0){alert("Veuillez selectionner au moins un departement");return}
